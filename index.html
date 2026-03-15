@@ -1,0 +1,559 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora AI Social Media Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --aurora-dark: #0f172a;
+            --aurora-blue: #1e3a8a;
+            --aurora-gradient: linear-gradient(135deg, #1e3a8a, #7e22ce);
+        }
+        
+        body {
+            background-color: var(--aurora-dark);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: var(--aurora-gradient);
+        }
+        
+        .aurora-card {
+            background: rgba(30, 58, 138, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .upload-area {
+            transition: all 0.3s ease;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+        
+        .upload-area.dragover {
+            background-color: rgba(126, 34, 206, 0.2);
+            border-color: #7e22ce;
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .animate-slideUp {
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        .gradient-text {
+            background: var(--aurora-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .result-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .typing-effect {
+            overflow: hidden;
+            border-right: 2px solid #7e22ce;
+            white-space: nowrap;
+            animation: typing 2s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #7e22ce; }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <!-- Header -->
+    <header class="py-4 px-6 flex justify-between items-center border-b border-gray-800">
+        <div class="flex items-center space-x-2">
+            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center">
+                <i class="fas fa-robot text-white"></i>
+            </div>
+            <h1 class="text-2xl font-bold gradient-text">Aurora AI Assistant</h1>
+        </div>
+        <nav class="hidden md:flex space-x-8">
+            <a href="#photo-analyzer" class="hover:text-purple-400 transition-colors">AI Photo Analyzer</a>
+            <a href="#content-generator" class="hover:text-purple-400 transition-colors">Content Ideas</a>
+            <a href="#platforms" class="hover:text-purple-400 transition-colors">Platforms</a>
+        </nav>
+        <button class="md:hidden text-2xl">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="py-20 px-6 text-center">
+        <h2 class="text-4xl md:text-6xl font-bold mb-6">
+            AI-Powered <span class="gradient-text">Social Media Assistant</span>
+        </h2>
+        <p class="text-xl text-gray-300 max-w-2xl mx-auto mb-10">
+            Transform your social media presence with cutting-edge AI tools for photo analysis and content creation
+        </p>
+        <div class="flex justify-center space-x-4">
+            <button class="gradient-bg px-8 py-3 rounded-full font-semibold hover:opacity-90 transition-opacity">
+                Get Started
+            </button>
+            <button class="border border-purple-500 px-8 py-3 rounded-full font-semibold hover:bg-purple-500 transition-colors">
+                Learn More
+            </button>
+        </div>
+    </section>
+
+    <!-- AI Photo Analyzer Section -->
+    <section id="photo-analyzer" class="py-16 px-6">
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-3xl font-bold mb-2">AI Photo Analyzer</h3>
+            <p class="text-gray-400 mb-10">Upload an image to generate AI-powered social media content</p>
+            
+            <div class="grid md:grid-cols-2 gap-10">
+                <!-- Upload Area -->
+                <div class="aurora-card rounded-2xl p-8">
+                    <div id="upload-area" class="upload-area rounded-xl p-12 text-center cursor-pointer">
+                        <i class="fas fa-cloud-upload-alt text-5xl mb-4 text-purple-400"></i>
+                        <p class="text-xl mb-2">Drag & Drop your photo here</p>
+                        <p class="text-gray-400 mb-4">or click to browse</p>
+                        <button class="gradient-bg px-6 py-2 rounded-full text-sm font-semibold">
+                            Choose Image
+                        </button>
+                        <input type="file" id="image-input" class="hidden" accept="image/*">
+                    </div>
+                    
+                    <!-- Image Preview -->
+                    <div id="preview-container" class="hidden mt-6 animate-fadeIn">
+                        <img id="preview-image" class="w-full rounded-xl" alt="Preview">
+                        <button id="generate-btn" class="w-full mt-6 gradient-bg py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity">
+                            Generate AI Content
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div id="results-container" class="space-y-6">
+                    <!-- Caption Card -->
+                    <div class="aurora-card rounded-2xl p-6 result-card">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-3">
+                                <i class="fas fa-quote-left text-sm"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">Instagram Caption</h4>
+                        </div>
+                        <p id="caption-text" class="text-gray-300">Your AI-generated caption will appear here...</p>
+                    </div>
+                    
+                    <!-- Hashtag Card -->
+                    <div class="aurora-card rounded-2xl p-6 result-card">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-3">
+                                <i class="fas fa-hashtag"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">Trending Hashtags</h4>
+                        </div>
+                        <div id="hashtags-container" class="flex flex-wrap gap-2">
+                            <!-- Hashtags will appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Comment Card -->
+                    <div class="aurora-card rounded-2xl p-6 result-card">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-3">
+                                <i class="fas fa-comment"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">Comment Suggestions</h4>
+                        </div>
+                        <ul id="comments-list" class="space-y-3">
+                            <!-- Comments will appear here -->
+                        </ul>
+                    </div>
+                    
+                    <!-- Bio Card -->
+                    <div class="aurora-card rounded-2xl p-6 result-card">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-3">
+                                <i class="fas fa-user-edit"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">Profile Bio Idea</h4>
+                        </div>
+                        <p id="bio-text" class="text-gray-300">Your AI-generated bio will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Content Ideas Generator -->
+    <section id="content-generator" class="py-16 px-6">
+        <div class="max-w-4xl mx-auto aurora-card rounded-2xl p-8 md:p-12">
+            <h3 class="text-3xl font-bold mb-2">AI Content Ideas Generator</h3>
+            <p class="text-gray-400 mb-8">Enter a topic to generate viral post ideas</p>
+            
+            <div class="flex space-x-4 mb-10">
+                <input 
+                    type="text" 
+                    id="topic-input" 
+                    placeholder="Enter a topic (e.g. travel, cooking, fitness)" 
+                    class="flex-grow bg-gray-800 border border-gray-700 rounded-xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                >
+                <button id="generate-ideas-btn" class="gradient-bg px-8 py-4 rounded-xl font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
+                    Generate Ideas
+                </button>
+            </div>
+            
+            <div id="ideas-container" class="space-y-6">
+                <!-- Ideas will appear here -->
+                <div class="text-center py-10 text-gray-500">
+                    <i class="fas fa-lightbulb text-4xl mb-4"></i>
+                    <p>Enter a topic and generate content ideas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Support -->
+    <section id="platforms" class="py-16 px-6">
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-3xl font-bold mb-2 text-center">Supported Platforms</h3>
+            <p class="text-gray-400 mb-12 text-center">Optimized content for all your favorite platforms</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                <div class="aurora-card rounded-xl p-6 text-center hover:scale-105 transition-transform">
+                    <i class="fab fa-instagram text-4xl text-pink-500 mb-3"></i>
+                    <p>Instagram</p>
+                </div>
+                <div class="aurora-card rounded-xl p-6 text-center hover:scale-105 transition-transform">
+                    <i class="fab fa-youtube text-4xl text-red-500 mb-3"></i>
+                    <p>YouTube</p>
+                </div>
+                <div class="aurora-card rounded-xl p-6 text-center hover:scale-105 transition-transform">
+                    <i class="fab fa-facebook text-4xl text-blue-500 mb-3"></i>
+                    <p>Facebook</p>
+                </div>
+                <div class="aurora-card rounded-xl p-6 text-center hover:scale-105 transition-transform">
+                    <i class="fab fa-whatsapp text-4xl text-green-500 mb-3"></i>
+                    <p>WhatsApp</p>
+                </div>
+                <div class="aurora-card rounded-xl p-6 text-center hover:scale-105 transition-transform">
+                    <i class="fas fa-briefcase text-4xl text-yellow-500 mb-3"></i>
+                    <p>Business</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <h4 class="text-xl font-bold gradient-text">Aurora AI</h4>
+                </div>
+                <p class="text-gray-400">Your AI-powered social media assistant for creating engaging content across all platforms.</p>
+            </div>
+            
+            <div>
+                <h5 class="font-bold mb-4">Resources</h5>
+                <ul class="space-y-2 text-gray-400">
+                    <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Tutorials</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">API Docs</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Support</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h5 class="font-bold mb-4">Company</h5>
+                <ul class="space-y-2 text-gray-400">
+                    <li><a href="#" class="hover:text-white transition-colors">About</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Partners</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h5 class="font-bold mb-4">Subscribe</h5>
+                <p class="text-gray-400 mb-4">Get the latest updates and AI tips</p>
+                <div class="flex space-x-2">
+                    <input type="email" placeholder="Your email" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 flex-grow focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <button class="gradient-bg px-4 py-2 rounded-lg">→</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="max-w-6xl mx-auto mt-12 pt-6 border-t border-gray-800 text-center text-gray-500">
+            <p>&copy; 2023 Aurora AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Photo Analyzer Functionality
+        const uploadArea = document.getElementById('upload-area');
+        const imageInput = document.getElementById('image-input');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImage = document.getElementById('preview-image');
+        const generateBtn = document.getElementById('generate-btn');
+        const resultsContainer = document.getElementById('results-container');
+        
+        // File upload handling
+        uploadArea.addEventListener('click', () => imageInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImageUpload(file);
+            }
+        });
+        
+        imageInput.addEventListener('change', () => {
+            const file = imageInput.files[0];
+            if (file) {
+                handleImageUpload(file);
+            }
+        });
+        
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = '';
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Generate AI Content
+        generateBtn.addEventListener('click', () => {
+            // Simulate AI analysis
+            generateBtn.textContent = 'Analyzing...';
+            generateBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Mock AI results
+                const mockResults = {
+                    caption: "Golden hour vibes ✨ There's something magical about watching the sunset over the city skyline 🌇 #CitySunset #GoldenHour",
+                    hashtags: ["#Cityscape", "#PhotographyLife", "#SunsetLovers", "#UrbanViews", "#GoldenHour"],
+                    comments: [
+                        "Absolutely stunning shot! 📸",
+                        "The colors are incredible!",
+                        "What camera do you use?",
+                        "This is my new wallpaper!",
+                        "Perfect lighting!"
+                    ],
+                    bio: "📸 Cityscape Photographer | 🌆 Capturing urban beauty | 📱 Sharing moments from around the world"
+                };
+                
+                // Display results with animation
+                displayResults(mockResults);
+                generateBtn.textContent = 'Generate AI Content';
+                generateBtn.disabled = false;
+            }, 2000);
+        });
+        
+        function displayResults(results) {
+            // Clear previous results
+            resultsContainer.innerHTML = '';
+            
+            // Caption card
+            const captionCard = createResultCard(
+                'fa-quote-left', 
+                'Instagram Caption', 
+                results.caption
+            );
+            resultsContainer.appendChild(captionCard);
+            
+            // Hashtags card
+            const hashtagCard = createResultCard(
+                'fa-hashtag', 
+                'Trending Hashtags', 
+                null, 
+                results.hashtags
+            );
+            resultsContainer.appendChild(hashtagCard);
+            
+            // Comments card
+            const commentCard = createResultCard(
+                'fa-comment', 
+                'Comment Suggestions', 
+                null, 
+                null, 
+                results.comments
+            );
+            resultsContainer.appendChild(commentCard);
+            
+            // Bio card
+            const bioCard = createResultCard(
+                'fa-user-edit', 
+                'Profile Bio Idea', 
+                results.bio
+            );
+            resultsContainer.appendChild(bioCard);
+            
+            // Add animation
+            document.querySelectorAll('.result-card').forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('animate-slideUp');
+                }, index * 150);
+            });
+        }
+        
+        function createResultCard(icon, title, text, hashtags = null, comments = null) {
+            const card = document.createElement('div');
+            card.className = 'aurora-card rounded-2xl p-6 result-card';
+            
+            const header = document.createElement('div');
+            header.className = 'flex items-center mb-4';
+            
+            const iconBox = document.createElement('div');
+            iconBox.className = 'w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-3';
+            iconBox.innerHTML = `<i class="fas ${icon}"></i>`;
+            
+            const titleEl = document.createElement('h4');
+            titleEl.className = 'text-xl font-bold';
+            titleEl.textContent = title;
+            
+            header.appendChild(iconBox);
+            header.appendChild(titleEl);
+            
+            card.appendChild(header);
+            
+            if (text) {
+                const textEl = document.createElement('p');
+                textEl.className = 'text-gray-300';
+                textEl.textContent = text;
+                card.appendChild(textEl);
+            }
+            
+            if (hashtags) {
+                const container = document.createElement('div');
+                container.className = 'flex flex-wrap gap-2';
+                
+                hashtags.forEach(tag => {
+                    const tagEl = document.createElement('span');
+                    tagEl.className = 'bg-gray-800 px-3 py-1 rounded-full text-sm';
+                    tagEl.textContent = tag;
+                    container.appendChild(tagEl);
+                });
+                
+                card.appendChild(container);
+            }
+            
+            if (comments) {
+                const list = document.createElement('ul');
+                list.className = 'space-y-3';
+                
+                comments.forEach(comment => {
+                    const item = document.createElement('li');
+                    item.className = 'flex items-start';
+                    item.innerHTML = `<i class="fas fa-chevron-right text-purple-400 mt-1 mr-2 text-xs"></i><span>${comment}</span>`;
+                    list.appendChild(item);
+                });
+                
+                card.appendChild(list);
+            }
+            
+            return card;
+        }
+        
+        // Content Ideas Generator
+        const topicInput = document.getElementById('topic-input');
+        const generateIdeasBtn = document.getElementById('generate-ideas-btn');
+        const ideasContainer = document.getElementById('ideas-container');
+        
+        generateIdeasBtn.addEventListener('click', generateContentIdeas);
+        topicInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateContentIdeas();
+        });
+        
+        function generateContentIdeas() {
+            const topic = topicInput.value.trim();
+            if (!topic) return;
+            
+            ideasContainer.innerHTML = '<div class="text-center py-10"><i class="fas fa-spinner fa-spin text-4xl text-purple-400"></i><p class="mt-4">Generating ideas...</p></div>';
+            
+            // Simulate AI processing
+            setTimeout(() => {
+                const mockIdeas = [
+                    `10 ${topic} hacks that will change your life`,
+                    `Shocking ${topic} facts you never knew`,
+                    `A day in my life as a ${topic} expert`,
+                    `The ultimate ${topic} guide for beginners`,
+                    `${topic} trends you need to know in 2023`
+                ];
+                
+                ideasContainer.innerHTML = '';
+                
+                mockIdeas.forEach((idea, index) => {
+                    setTimeout(() => {
+                        const ideaEl = document.createElement('div');
+                        ideaEl.className = 'aurora-card rounded-xl p-5 flex items-center animate-slideUp';
+                        ideaEl.innerHTML = `
+                            <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-4">
+                                <span class="font-bold">${index + 1}</span>
+                            </div>
+                            <p>${idea}</p>
+                        `;
+                        ideasContainer.appendChild(ideaEl);
+                    }, index * 200);
+                });
+            }, 1500);
+        }
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
